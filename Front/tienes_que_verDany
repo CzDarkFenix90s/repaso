@@ -1,0 +1,180 @@
+--------------------Esto nose si sea pero por si acaso-------------------
+
+
+8.8 Componentes MUI extra (Referencia rápida para formularios)
+Estos snippets son opcionales. Se usan si el caso del formulario lo requiere (checkbox, opciones, diálogos, feedback, etc.).
+
+Copiar
+# Opcional: LoadingButton y Date/Time Pickers
+npm i @mui/lab
+npm i @mui/x-date-pickers dayjs
+Si no usas pickers/LoadingButton, ignora estas dependencias.
+
+Copiar
+import { useState } from "react";
+import { FormControlLabel, Checkbox, Switch, Stack } from "@mui/material";
+
+export function BooleanFieldsDemo() {
+  const [acepta, setAcepta] = useState(false);
+  const [activo, setActivo] = useState(true);
+
+  return (
+    <Stack direction="row" spacing={3}>
+      <FormControlLabel
+        control={
+          <Checkbox checked={acepta} onChange={(e) => setAcepta(e.target.checked)} />
+        }
+        label="Acepta términos"
+      />
+
+      <FormControlLabel
+        control={
+          <Switch checked={activo} onChange={(e) => setActivo(e.target.checked)} />
+        }
+        label={activo ? "Activo" : "Inactivo"}
+      />
+    </Stack>
+  );
+}
+Copiar
+import { useState } from "react";
+import { FormControl, FormLabel, RadioGroup, FormControlLabel, Radio } from "@mui/material";
+
+export function RadioDemo() {
+  const [tipo, setTipo] = useState("normal"); // normal | express
+
+  return (
+    <FormControl>
+      <FormLabel>Tipo de servicio</FormLabel>
+      <RadioGroup
+        row
+        value={tipo}
+        onChange={(e) => setTipo(e.target.value)}
+      >
+        <FormControlLabel value="normal" control={<Radio />} label="Normal" />
+        <FormControlLabel value="express" control={<Radio />} label="Express" />
+      </RadioGroup>
+    </FormControl>
+  );
+}
+Copiar
+import { FormControl, InputLabel, Select, MenuItem } from "@mui/material";
+import { useState } from "react";
+
+export function SelectDemo() {
+  const [estado, setEstado] = useState("pendiente");
+
+  return (
+    <FormControl sx={{ width: 260 }}>
+      <InputLabel id="estado-label">Estado</InputLabel>
+      <Select
+        labelId="estado-label"
+        label="Estado"
+        value={estado}
+        onChange={(e) => setEstado(String(e.target.value))}
+      >
+        <MenuItem value="pendiente">Pendiente</MenuItem>
+        <MenuItem value="en_proceso">En proceso</MenuItem>
+        <MenuItem value="finalizado">Finalizado</MenuItem>
+      </Select>
+    </FormControl>
+  );
+}
+Copiar
+import { useMemo, useState } from "react";
+import { Autocomplete, TextField } from "@mui/material";
+
+type Option = { id: number; label: string };
+
+export function AutocompleteDemo() {
+  const options = useMemo<Option[]>(
+    () => [
+      { id: 1, label: "Toyota" },
+      { id: 2, label: "Nissan" },
+      { id: 3, label: "Chevrolet" },
+    ],
+    []
+  );
+
+  const [value, setValue] = useState<Option | null>(options[0]);
+
+  return (
+    <Autocomplete
+      options={options}
+      value={value}
+      onChange={(_, v) => setValue(v)}
+      getOptionLabel={(o) => o.label}
+      renderInput={(params) => <TextField {...params} label="Marca" />}
+      sx={{ width: 320 }}
+    />
+  );
+}
+Copiar
+import { useState } from "react";
+import { Button, Dialog, DialogTitle, DialogContent, DialogActions, Typography } from "@mui/material";
+
+export function ConfirmDialogDemo({ onConfirm }: { onConfirm: () => Promise<void> | void }) {
+  const [open, setOpen] = useState(false);
+
+  const confirm = async () => {
+    await onConfirm();
+    setOpen(false);
+  };
+
+  return (
+    <>
+      <Button color="error" variant="outlined" onClick={() => setOpen(true)}>Eliminar</Button>
+
+      <Dialog open={open} onClose={() => setOpen(false)}>
+        <DialogTitle>Confirmar eliminación</DialogTitle>
+        <DialogContent>
+          <Typography>¿Seguro que deseas eliminar este registro?</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpen(false)}>Cancelar</Button>
+          <Button color="error" variant="contained" onClick={confirm}>Sí, eliminar</Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  );
+}
+Copiar
+import { useState } from "react";
+import { Snackbar, Alert, Button } from "@mui/material";
+
+export function SnackbarDemo() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button variant="contained" onClick={() => setOpen(true)}>Guardar</Button>
+
+      <Snackbar open={open} autoHideDuration={2000} onClose={() => setOpen(false)}>
+        <Alert severity="success" onClose={() => setOpen(false)}>
+          Guardado correctamente
+        </Alert>
+      </Snackbar>
+    </>
+  );
+}
+Copiar
+import { useState } from "react";
+import { Button, CircularProgress, Stack } from "@mui/material";
+
+export function LoadingButtonDemo() {
+  const [loading, setLoading] = useState(false);
+
+  const fakeSave = async () => {
+    setLoading(true);
+    await new Promise((r) => setTimeout(r, 900));
+    setLoading(false);
+  };
+
+  return (
+    <Stack direction="row" spacing={2} alignItems="center">
+      <Button variant="contained" onClick={fakeSave} disabled={loading}>
+        {loading ? "Procesando..." : "Guardar"}
+      </Button>
+      {loading && <CircularProgress size={22} />}
+    </Stack>
+  );
